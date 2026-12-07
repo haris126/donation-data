@@ -44,3 +44,11 @@ Or open `feature_engineering.ipynb` in VS Code / Jupyter and use **Run All**.
 | `week_of_year` | ISO week number (1-53) |
 | `day_of_week` | 0 = Monday ... 6 = Sunday |
 | `rolling_sum` | Total donated to that program over the trailing 90 days (about 3 months), including the current day. Rows on the same date and program share one value. The first 90 days of data use a shorter window. |
+
+### Baseline forecast using a simple moving average
+- `baseline_forecast.py`: baseline model, next month's total per program = average of the previous 3 months
+- `forecast_baseline.csv`: baseline forecast with columns `program`, `forecast_month`, `forecast_amount`
+- `tests/test_baseline.py`: pytest that checks the forecast output shape
+- `baseline_forecast.py`: baseline model, next month's total per program = average of the previous 3 months
+- `forecast_baseline.csv`: baseline forecast with columns `program`, `forecast_month`, `forecast_amount`
+- `tests/test_baseline.py`: pytest that checks the forecast output shape
