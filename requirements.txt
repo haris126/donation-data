@@ -1,0 +1,8 @@
+pandas
+numpy
+matplotlib
+ipykernel
+jupyter
+pytest
+statsmodels
+joblib
