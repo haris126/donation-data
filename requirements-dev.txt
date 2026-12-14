@@ -1,0 +1,7 @@
+-r requirements.txt
+matplotlib
+ipykernel
+jupyter
+pytest
+statsmodels
+joblib
