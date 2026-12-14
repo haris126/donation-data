@@ -17,11 +17,16 @@ two years across three programs, so analysis and reporting work can start early.
 - `sarima_model.py`: fits a SARIMA model per program, runs the rolling back-test, and saves the models
 - `backtest_report.md`: MAE per program from the back-test (SARIMA vs the 3-month-average baseline)
 - `backtest_predictions.csv`: actual vs predicted value for every back-test month
+- `forecast_sarima.csv`: SARIMA forecast for the next month (`program`, `forecast_month`, `forecast_amount`)
+- `streamlit_app.py`: the dashboard (see **Dashboard** below)
+- `tests/test_app.py`: checks the app runs for every program
+- `docs/app_screenshot.png`: screenshot used in this README
 - `model_<program>.pkl`: final fitted SARIMA models (one per program) for later dashboard use
-- `requirements.txt`: Python dependencies
+- `requirements.txt`: runtime dependencies (what the Streamlit app needs)
+- `requirements-dev.txt`: everything else (notebook, pytest, statsmodels); includes `requirements.txt`
 
 ## Usage
-    pip install -r requirements.txt
+    pip install -r requirements-dev.txt
     python data_generation.py                 # writes donations.csv
     jupyter nbconvert --to notebook --execute --inplace feature_engineering.ipynb   # writes cleaned_donations.csv
 
@@ -72,10 +77,10 @@ Optional flags: `--input <csv>` and `--output <csv>`.
 After the back-test, a final model per program is fitted on all 24 months and saved as `model_<program>.pkl`.
 
 ### Reproduce
-    pip install -r requirements.txt
+    pip install -r requirements-dev.txt
     python sarima_model.py
 
-This regenerates `model_*.pkl`, `backtest_predictions.csv` and `backtest_report.md`. The model order is set by `ORDER` and `SEASONAL_ORDER` at the top of `sarima_model.py`.
+This regenerates `model_*.pkl`, `forecast_sarima.csv`, `backtest_predictions.csv` and `backtest_report.md`. The model order is set by `ORDER` and `SEASONAL_ORDER` at the top of `sarima_model.py`.
 
 ### Using a saved model
     import joblib
@@ -83,3 +88,47 @@ This regenerates `model_*.pkl`, `backtest_predictions.csv` and `backtest_report.
     model.forecast(1)        # next month's total
 
 Load the pickles with the same `statsmodels` version that created them.
+
+## Dashboard
+A Streamlit app for program managers: pick a program in the sidebar, see its monthly donation history next to the baseline and SARIMA forecasts, and read the back-test MAE for both.
+
+**Live app:** _paste the public Streamlit Community Cloud URL here after deploying (it looks like `https://<your-app-name>.streamlit.app`)_
+
+![Dashboard screenshot](docs/app_screenshot.png)
+
+The app reads only committed files: `cleaned_donations.csv`, `forecast_baseline.csv`, `forecast_sarima.csv`, `backtest_predictions.csv` and `backtest_report.md`. It does not need `statsmodels` or the `.pkl` models.
+
+### Run locally
+    pip install -r requirements.txt
+    streamlit run streamlit_app.py
+
+### Deploy on Streamlit Community Cloud
+1. Push this repo to GitHub (public).
+2. Sign in at https://share.streamlit.io with GitHub and click **Create app**.
+3. Choose this repo, branch `main`, main file path `streamlit_app.py`.
+4. Under **Advanced settings**, pick Python 3.12 (or 3.13).
+5. Click **Deploy**, then copy the public URL into the **Live app** line above.
+
+## Hand-over checklist
+- [ ] Repo is public and the latest commit is on `main`
+- [ ] Live app URL works and is pasted in the **Live app** line above
+- [ ] App shows all three programs, the chart, and the MAE under it
+- [ ] `python -m pytest` passes (2 tests)
+- [ ] Data refresh steps are known (below)
+- [ ] The person taking over has access to the GitHub repo and the Streamlit Cloud app
+- [ ] Known limits understood (below)
+
+### Refreshing the data and models
+    python data_generation.py        # new synthetic donations.csv (ends today)
+    jupyter nbconvert --to notebook --execute --inplace feature_engineering.ipynb
+    python baseline_forecast.py
+    python sarima_model.py
+    git add -A && git commit -m "Refresh data and forecasts" && git push
+
+Streamlit Cloud redeploys automatically when `main` changes.
+
+### Known limits
+- The data is synthetic; replace `donations.csv` with real data to use this for decisions.
+- Only 24 months of history: seasonal terms are weakly estimated, and the 6-month back-test (Jun-Nov) does not cover the December spike.
+- SARIMA beat the 3-month-average baseline for only one program in the back-test; see `backtest_report.md`.
+- Free Streamlit Cloud apps go to sleep after a period of inactivity and wake up when someone visits.

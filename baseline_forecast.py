@@ -19,7 +19,7 @@ def monthly_totals(df: pd.DataFrame) -> pd.DataFrame:
     # The first/last month may be partial, which would drag the average down.
     if first.day != 1:
         monthly = monthly[monthly["month"] != first.to_period("M")]
-    if last != last + pd.offsets.MonthEnd(0):
+    if last.day != last.days_in_month:
         monthly = monthly[monthly["month"] != last.to_period("M")]
     return monthly
 
